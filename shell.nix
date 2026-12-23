@@ -1,56 +1,42 @@
-{ pkgs ? import <nixpkgs> {} }:
+{ pkgs ? import <nixpkgs> { } }:
 
+let
+  python = pkgs.python3.withPackages (ps: with ps; [ pip pytest pyelftools ]);
+  # Cross-compiler "bare metal": fornece i686-elf-gcc, i686-elf-ld etc.
+  cross = pkgs.pkgsCross.i686-embedded.buildPackages;
+in
 pkgs.mkShell {
-  packages = with pkgs; [
-    # ── C / C++ ──────────────────────────────────────────
-    gcc              # gcc, g++ (já inclui binutils: as, ld, objdump)
-    gnumake
-    cmake
-    ninja
-    pkg-config
-    clang-tools      # clangd, clang-format, clang-tidy
-    bear             # gera compile_commands.json para o clangd
-    ccache
+  # Desativa proteções do compilador que atrapalham código de kernel
+  hardeningDisable = [ "all" ];
 
-    # ── Assembly ─────────────────────────────────────────
-    nasm             # sintaxe Intel
-    binutils         # as (sintaxe AT&T), ld, objdump, readelf, nm
+  packages = (with pkgs; [
+    # C, C++ e Assembly
+    gcc gnumake cmake meson ninja pkg-config
+    nasm clang-tools bear
 
-    # ── Python ───────────────────────────────────────────
-    (python3.withPackages (ps: with ps; [
-      pip
-      virtualenv
-      pytest
-      black
-      ruff
-    ]))
+    # Depuração e análise
+    gdb valgrind strace ltrace man-pages man-pages-posix
 
-    # ── Bash ─────────────────────────────────────────────
-    bash
-    shellcheck       # linter
-    shfmt            # formatador
-    bats             # testes para scripts
+    # Python
+    python
 
-    # ── Geral ────────────────────────────────────────────
-    git
-    gnumake
-  ]
-  # Depuradores que só funcionam bem em Linux
-  ++ lib.optionals stdenv.isLinux [
-    gdb
-    valgrind
-    strace
-    ltrace
+    # Ferramentas GNU para compilar toolchain, kernel e pacotes
+    autoconf automake libtool bison flex gawk gnum4 texinfo gettext
+    bc perl rsync wget cpio xz zstd unzip kmod
+
+    # Emulação, imagens de disco e ISOs
+    qemu grub2 xorriso mtools dosfstools e2fsprogs parted util-linux
+    squashfsTools
+  ]) ++ [
+    cross.binutils
+    cross.gcc
   ];
 
-  # Evita avisos/erros do FORTIFY_SOURCE ao compilar com -O0 (útil para debug)
-  hardeningDisable = [ "fortify" ];
+  # Bibliotecas e headers (kernel Linux, menuconfig etc.)
+  buildInputs = with pkgs; [ ncurses openssl elfutils zlib ];
 
   shellHook = ''
     clear
-    echo "Ambiente C/C++/Python/Bash/Asm carregado"
-    echo "  gcc:     $(gcc --version | head -n1)"
-    echo "  python:  $(python --version)"
-    echo "  nasm:    $(nasm --version)"
+    echo "Ambiente gerado"
   '';
 }
