@@ -7,273 +7,205 @@
     ];
 
 
-
-  # --- SOFTWARE NON-LIBRE (STALLMAN ME ODEIA) --- #
+  # UNFREE SOFTWARE
   nixpkgs.config.allowUnfree = true;
-  # --- SOFTWARE NON-LIBRE (STALLMAN ME ODEIA) --- #
+  # UNFREE SOFTWARE
 
 
-
-  # --- SYSTEMD-BOOT --- #
+  # BOOTLOADER SYSTEMD-BOOT
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  # --- SYSTEMD-BOOT --- #
+  # BOOTLOADER SYSTEMD-BOOT
 
 
-
-  # --- KERNEL (RECENTE) --- #
+  # LATEST KERNEL
   boot.kernelPackages = pkgs.linuxPackages_latest;
-  # --- KERNEL (RECENTE) --- #
+  # LATEST KERNEL
 
 
-
-  # --- HOSTNAME --- #
+  # HOSTNAME
   networking.hostName = "nix";
-  # --- HOSTNAME --- #
+  # HOSTNAME
 
 
-
-  # --- NETWORKMANAGER --- #
+  # NETWORKMANAGER
   networking.networkmanager.enable = true;
-  # --- NETWORKMANAGER --- #
+  # NETWORKMANAGER
 
 
+  # BLUETOOTH
+  hardware.bluetooth.enable = true;
+  hardware.bluetooth.powerOnBoot = true;
+  services.blueman.enable = true;
+  # BLUETOOTH
 
-  # --- FUSO-HORÁRIO --- #
+
+  # TIMEZONE
   time.timeZone = "America/Fortaleza";
-  # --- FUSO-HORÁRIO --- #
+  # TIMEZONE
 
 
-
-  # --- CONFIGURAR PROXY DE REDE --- #
-  # Configure network proxy if necessary
-  # networking.proxy.default = "http://user:password@proxy:port/";
-  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
-  # --- CONFIGURAR PROXY DE REDE --- #
-
-
-
-  # --- KEYMAP (TTY) --- #
+  # LOCALE && KEYMAP TTY
   i18n.defaultLocale = "en_US.UTF-8";
   console = {
     font = "Lat2-Terminus16";
-    # keyMap = "br-abnt2";
     useXkbConfig = true;
   };
-  # --- KEYMAP (TTY) --- #
+  # LOCALE && KEYMAP TTY
 
 
-
-  # --- ATIVAR X11 E XFCE4 --- #
+  # XSERVER
   services.xserver = {
     enable = true;
 
+    # XFCE4
     desktopManager = {
       xterm.enable = false;
       xfce.enable = true;
     };
+    # XFCE4
 
-    # --- LIGHTDM --- #
+
+    # LIGHTDM
     displayManager.lightdm = {
       enable = true;
 
-
       background = /nix/store/zqwjhf9bamaii9cr9bq10alkjkhb0bgr-xfdesktop-4.20.2/share/backgrounds/xfce/xfce-shapes.svg;
+
+      # SLICK GREETER
       greeters.slick = {
         enable = true;
 
-
-
-        # --- TEMA GTK --- #
         theme = {
           package = pkgs.gnome-themes-extra;
           name = "Adwaita-dark";
         };
-        # --- TEMA GTK --- #
 
-
-
-        # --- ÍCONES --- #
         iconTheme = {
           package = pkgs.papirus-icon-theme;
           name = "Papirus-dark";
         };
-        # --- ÍCONES --- #
 
-
-
-        # --- FONTE --- #
         font = {
           package = pkgs.fira-code;
           name = "FiraCode Nerd Font 11";
         };
-        # --- FONTE --- #
 
-
-
-        # --- CURSOR --- #
         cursorTheme = {
           package = pkgs.bibata-cursors;
           name = "Bibata-Modern-Classic";
-          size = 20;
+          size = 24;
         };
-        # --- CURSOR --- #
 
-
-        # --- NÃO UTILIZAR WALLPAPER INDIVIDUAL --- #
         draw-user-backgrounds = false;
-        # --- NÃO UTILIZAR WALLPAPER INDIVIDUAL --- #
 
-
-
-        # --- CONFIGS ADICIONAIS --- #
         extraConfig = ''
-          show-clock=true
-          show-keyboard=false
-          show-a11y=false
-          show-power=false
-          show-session=false
-          show-hostname=false
-          show-quit=false
+          show-clock = true
+          show-keyboard = false
+          show-a11y = false
+          show-power = false
+          show-session = false
+          show-hostname = false
+          show-quit = false
         '';
-        # --- CONFIGS ADICIONAIS --- #
-
-
 
       };
+      # SLICK GREETER
+
     };
-    # --- LIGHTDM --- #
+    # LIGHTDM
 
   };
+  # XSERVER
   services.displayManager.defaultSession = "xfce";
-  # --- ATIVAR X11 E XFCE4 --- #
 
-
-
-  # --- FONTES --- #
+  # SYSTEM FONTS
   fonts.packages = with pkgs; [
-    fira-code
-    fira-code-symbols
+    nerd-fonts.fira-code
   ];
-  # --- FONTES --- #
-  
+  # SYSTEM FONTS
 
-
-  # --- CURSOR --- #
+  # CURSOR
   environment.variables = {
     XCURSOR_THEME = "Bibata-Modern-Classic";
     XCURSOR_SIZE = "24";
   };
-  # --- CURSOR --- #
+  # CURSOR
 
-
-
-  # --- KEYMAP (X11) --- #
+  # X11 KEYMAP
   services.xserver.xkb.layout = "br";
   services.xserver.xkb.variant = "abnt2";
-  # --- KEYMAP (X11) --- #
+  # X11 KEYMAP
 
-
-
-  # --- CUPS (IMPRESSORAS) --- #
-  # services.printing.enable = true;
-  # --- CUPS (IMPRESSORAS) --- #
-
-
-
-  # --- ARQUIVO DE SWAP --- #
-  swapDevices = [{
-    device = "/var/lib/swapfile";
-    size = 4*1024; # 4 GB :D
-  }];
-  # --- ARQUIVO DE SWAP --- #
-
-
-
-  # --- SOM (PIPEWIRE) --- #
+  # PIPEWIRE
   services.pipewire = {
     enable = true;
     pulse.enable = true;
   };
-  # --- SOM (PIPEWIRE) --- #
+  # PIPEWIRE
 
-
-
-  # --- SUPORTE PARA TOUCHPAD --- #
   services.libinput.enable = true;
-  # --- SUPORTE PARA TOUCHPAD --- #
 
+  # SWAP DEVICES
+  swapDevices = [{
+    device = "/var/lib/swapfile";
+    size = 4*1024;
+  }];
+  # SWAP DEVICES
 
-
-  # --- USUÁRIOS (LARRY) --- #
+  # USERS
   users.users.larry = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "networkmanager" ]; # sudo e internet (nmtui)
+    description = "Larry Hurd";
+    extraGroups = [ "wheel" "networkmanager" ];
     packages = with pkgs; [
+      tree
       obsidian
+      fastfetch
     ];
   };
-  # --- USUÁRIOS (LARRY) --- #
+  # USERS
 
-
-
-  # --- ATIVAR O FIREFOX --- #
   programs.firefox.enable = true;
-  # --- ATIVAR O FIREFOX --- #
 
-
-
-  # --- PACOTES DO SISTEMA --- #
+  # SYSTEM PACKAGES
   environment.systemPackages = with pkgs; [
     vim
     wget
-    git
     curl
+    git
 
     pkgs.xfce4-whiskermenu-plugin
     pkgs.xfce4-screenshooter
+    pkgs.pulseaudio
 
-    papirus-icon-theme # Pack de ícones favorito
-    bibata-cursors # Cursor bibata (mint)
+    papirus-icon-theme
+    bibata-cursors
   ];
-  # --- PACOTES DO SISTEMA --- #
+  # SYSTEM PACKAGES
 
+  programs.bash.interactiveShellInit = ''
+    export OSH=${builtins.fetchTarball "https://github.com/ohmybash/oh-my-bash/archive/master.tar.gz"}
+    export OSH_CACHE_DIR="$HOME/.cache/oh-my-bash"
+    mkdir -p "$OSH_CACHE_DIR"
 
+    DISABLE_AUTO_UPDATE=true   # quem atualiza é o Nix
+    OSH_THEME="agnoster"
+    plugins=(git)
+    completions=(git)
+    aliases=(general)
 
-  # --- EXCLUIR PACOTES DO XFCE --- #
-  environment.xfce.excludePackages = with pkgs.xfce; [
-    pkgs.xfce4-appfinder
-  ];
-  # --- EXCLUIR PACOTES DO XFCE --- #
+    source "$OSH/oh-my-bash.sh"
+  '';
 
-
-
-  # --- SUID WRAPPERS --- #
-  # started in user sessions.
-  # programs.mtr.enable = true;
-  # programs.gnupg.agent = {
-  #   enable = true;
-  #   enableSSHSupport = true;
-  # };
-  # --- SUID WRAPPERS --- #
-
-
-
-  # --- ATIVAR O OPENSSH --- #
+  # OPENSSH
   # services.openssh.enable = true;
-  # --- ATIVAR O OPENSSH --- #
+  # OPENSSH
 
-
-
-  # --- COPIAR CONFIG DO SISTEMA (ÚTIL CASO APAGAR ARQUIVO ACIDENTALMENTE) --- #
   system.copySystemConfiguration = true;
-  # --- COPIAR CONFIG DO SISTEMA (ÚTIL CASO APAGAR ARQUIVO ACIDENTALMENTE) --- #
 
-
-
-  # --- NÃO MEXER --- #
+  # DON'T TOUCH
   system.stateVersion = "26.11";
-  # --- NÃO MEXER --- #
-
+  # DON'T TOUCH
 }
 
